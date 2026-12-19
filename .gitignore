@@ -1,0 +1,6 @@
+venv/
+faq_db/
+__pycache__/
+.env
+api key.txt
+*.rar
