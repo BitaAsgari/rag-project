@@ -1,6 +1,7 @@
 import chromadb
 from sentence_transformers import SentenceTransformer
 from google import genai
+from google.genai import types
 
 MODEL_ID = "gemini-flash-lite-latest"
 
@@ -9,7 +10,8 @@ def norm(t):
 
 embedder = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 col = chromadb.PersistentClient(path="./faq_db").get_collection("faq")
-llm = genai.Client()  
+
+llm = genai.Client(http_options=types.HttpOptions(api_version="v1beta")) 
 
 def ask(q, k=4):
     qv = embedder.encode([norm(q)], normalize_embeddings=True).tolist()
