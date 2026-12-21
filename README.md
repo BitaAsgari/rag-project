@@ -67,6 +67,28 @@ Retrieval metrics:
 Limitations: synthetic questions tend to be cleaner and easier than real user
 questions, and near-duplicate FAQ entries can make a "wrong" chunk actually correct.
 
+## Baseline results
+
+Retrieval evaluation on the synthetic test set (`python -m faq_rag eval`):
+
+| Setting | Value |
+| --- | --- |
+| Embedding model | paraphrase-multilingual-MiniLM-L12-v2 (questions only) |
+| Chunks | 134 |
+| Test questions | 402 |
+| k | 4 |
+
+| Metric | Score |
+| --- | --- |
+| Hit@1 | 0.495 |
+| Hit@4 | 0.741 |
+| MRR@4 | 0.593 |
+
+Observations: the correct chunk is first for about half of the questions and
+in the top 4 for about three quarters. Some misses are very short keyword-style
+queries (e.g. a two-word system name).
+
+
 ## Project structure
 
 ```
