@@ -4,3 +4,5 @@ __pycache__/
 .env
 api key.txt
 *.rar
+.pytest_cache/
+*.egg-info/
