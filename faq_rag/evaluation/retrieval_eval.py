@@ -28,6 +28,7 @@ def evaluate_retrieval(retrieve_fn=None, k=config.TOP_K):
             failures.append((chunk_id, question, ids))
 
     n = len(rows)
+    print(f"model: {config.EMBED_MODEL}   text: {config.EMBED_TEXT}")
     print(f"questions: {n}")
     print(f"Hit@1: {hits_1 / n:.3f}   Hit@{k}: {hits_k / n:.3f}   MRR@{k}: {rr_sum / n:.3f}")
     for chunk_id, question, ids in failures[:5]:
