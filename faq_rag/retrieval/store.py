@@ -26,8 +26,9 @@ def build_index():
         texts = documents
     else:
         raise ValueError("EMBED_TEXT must be 'question' or 'qa'")
-    vectors = _get_embedder().encode(texts, normalize_embeddings=True).tolist()
-
+    vectors = _get_embedder().encode(
+        [config.PASSAGE_PREFIX + t for t in texts], normalize_embeddings=True
+    ).tolist()
     client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
     try:
         client.delete_collection(config.COLLECTION)
@@ -51,9 +52,11 @@ def retrieve(question, k=config.TOP_K):
     if _collection is None:
         client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
         _collection = client.get_collection(config.COLLECTION)
+    
     qv = _get_embedder().encode(
-        [normalize(question)], normalize_embeddings=True
+        [config.QUERY_PREFIX + normalize(question)], normalize_embeddings=True
     ).tolist()
+
     res = _collection.query(query_embeddings=qv, n_results=k)
     return [
         {"id": i, "text": t, "distance": d}
