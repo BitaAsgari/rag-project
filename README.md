@@ -86,6 +86,18 @@ With the default setting the correct chunk is first for about 83% of the
 questions and in the top 4 for about 95%. Some very short keyword-style
 queries are still missed.
 
+### Retrieval modes
+
+Set `RETRIEVAL_MODE` to `vector` (default), `bm25` or `hybrid`.
+
+| Mode | Hit@1 | Hit@4 | MRR@4 |
+| --- | --- | --- | --- |
+| vector | 0.831 | 0.953 | 0.883 |
+| bm25 | 0.542 | 0.791 | 0.645 |
+| hybrid (RRF, equal weights) | 0.729 | 0.935 | 0.816 |
+
+Hybrid search did not improve over vector search on this test set, so vector stays the default.
+
 ## Project structure
 
 ```
