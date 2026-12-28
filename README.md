@@ -74,15 +74,15 @@ Retrieval evaluation on the synthetic test set (`python -m faq_rag eval`):
 | Setting | Value |
 | --- | --- |
 | Embedding model | paraphrase-multilingual-MiniLM-L12-v2 (questions only) |
-| Chunks | 134 |
+| Chunks | 133 |
 | Test questions | 402 |
 | k | 4 |
 
 | Metric | Score |
 | --- | --- |
-| Hit@1 | 0.495 |
-| Hit@4 | 0.741 |
-| MRR@4 | 0.593 |
+| Hit@1 | 0.498 |
+| Hit@4 | 0.744 |
+| MRR@4 | 0.596 |
 
 Observations: the correct chunk is first for about half of the questions and
 in the top 4 for about three quarters. Some misses are very short keyword-style
