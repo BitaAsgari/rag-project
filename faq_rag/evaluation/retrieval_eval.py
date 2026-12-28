@@ -10,8 +10,10 @@ def evaluate_retrieval(retrieve_fn=None, k=config.TOP_K):
     retrieve_fn(question, k) must return a list of dicts with an "id" key.
     Passing a different function lets you compare retrieval methods.
     """
+
     if retrieve_fn is None:
-        from faq_rag.retrieval.store import retrieve as retrieve_fn
+        from faq_rag.retrieval.search import get_retriever
+        retrieve_fn = get_retriever()
 
     con = sqlite3.connect(config.EVAL_DB)
     rows = con.execute("SELECT chunk_id, question FROM synthetic_qa").fetchall()

@@ -15,3 +15,4 @@ QUERY_PREFIX = "query: " if "e5" in EMBED_MODEL else ""
 PASSAGE_PREFIX = "passage: " if "e5" in EMBED_MODEL else ""
 LLM_MODEL = "gemini-flash-lite-latest"
 TOP_K = 4
+RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")  # "vector", "bm25" or "hybrid"
