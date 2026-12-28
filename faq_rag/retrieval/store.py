@@ -32,7 +32,7 @@ def build_index():
         config.COLLECTION, metadata={"hnsw:space": "cosine"}
     )
     col.add(
-        ids=[str(i) for i in df.index],
+        ids=df["id"].astype(str).tolist(),
         embeddings=vectors,
         documents=(df["question"] + "\n" + df["answer"]).tolist(),
         metadatas=[{"category": str(c)} for c in df["category"]],

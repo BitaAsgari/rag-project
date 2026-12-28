@@ -11,7 +11,7 @@ def normalize(text):
 
 
 def load_faq():
-    """Return the FAQ as a DataFrame; the row index is the chunk id."""
+    """Return the FAQ; the "id" column is the chunk id."""
     df = pd.read_csv(config.DATA_CSV)
     df["question"] = df["question"].map(normalize)
     df["answer"] = df["answer"].map(normalize)

@@ -46,8 +46,8 @@ def generate_synthetic(n_per_chunk=3, limit=None, pause=4):
     con = _init_db()
     done = {r[0] for r in con.execute("SELECT DISTINCT chunk_id FROM synthetic_qa")}
     processed = 0
-    for index, row in df.iterrows():
-        chunk_id = str(index)
+    for _, row in df.iterrows():
+        chunk_id = str(row["id"])
         if chunk_id in done:
             continue
         if limit is not None and processed >= limit:
