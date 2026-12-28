@@ -6,9 +6,9 @@ vector database, and an LLM writes the answer using only the retrieved text.
 
 ## How it works
 
-1. **Load data**: `data/faq_qa_pairs.csv` (question/answer pairs with a category column). Each row is one chunk.
-2. **Embed**: the questions are converted to vectors with the multilingual
-   model `paraphrase-multilingual-MiniLM-L12-v2` (Sentence-Transformers).
+1. **Load data**: `data/faq_qa_pairs.csv` (question/answer pairs with an id and a category column). Each row is one chunk.
+2. **Embed**: each question together with its answer is converted to a vector
+   with `codefuse-ai/F2LLM-v2-0.6B` (Sentence-Transformers).
 3. **Store**: vectors, plus the full question and answer text, go into a
    [Chroma](https://www.trychroma.com/) vector database.
 4. **Retrieve**: the user's question is embedded and the 4 most similar FAQ entries are fetched.
@@ -17,13 +17,13 @@ vector database, and an LLM writes the answer using only the retrieved text.
 
 ## Setup
 
-Requires Python 3.9+.
+Requires Python 3.11+.
 
 ```bash
 python -m venv venv
 venv\Scripts\activate        # Windows
 # source venv/bin/activate   # macOS / Linux
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
 
 Get a free API key from [Google AI Studio](https://aistudio.google.com/apikey)
@@ -45,7 +45,10 @@ python -m faq_rag eval               # evaluate retrieval (Hit@1, Hit@k, MRR)
 python -m pytest                     # run unit tests
 ```
 
-After `pip install -e .` the same commands are also available as `faq-rag build`, `faq-rag ask`, and so on.
+The same commands are also available as `faq-rag build`, `faq-rag ask`, and so on.
+
+The embedding settings can be changed with the `EMBED_MODEL` and `EMBED_TEXT`
+(`question` or `qa`) environment variables. Run `build` again after changing them.
 
 ## Evaluation
 
@@ -66,28 +69,22 @@ Retrieval metrics:
 
 Limitations: synthetic questions tend to be cleaner and easier than real user
 questions, and near-duplicate FAQ entries can make a "wrong" chunk actually correct.
+The questions were generated from both the FAQ question and answer, which may
+favor embedding the answer too.
 
-## Baseline results
+## Results
 
-Retrieval evaluation on the synthetic test set (`python -m faq_rag eval`):
+Retrieval evaluation on 402 synthetic questions over 133 chunks (k = 4):
 
-| Setting | Value |
-| --- | --- |
-| Embedding model | paraphrase-multilingual-MiniLM-L12-v2 (questions only) |
-| Chunks | 133 |
-| Test questions | 402 |
-| k | 4 |
+| Model | Embedded text | Hit@1 | Hit@4 | MRR@4 |
+| --- | --- | --- | --- | --- |
+| paraphrase-multilingual-MiniLM-L12-v2 (baseline) | question | 0.498 | 0.744 | 0.596 |
+| F2LLM-v2-0.6B | question | 0.682 | 0.853 | 0.750 |
+| F2LLM-v2-0.6B (default) | question + answer | 0.831 | 0.953 | 0.883 |
 
-| Metric | Score |
-| --- | --- |
-| Hit@1 | 0.498 |
-| Hit@4 | 0.744 |
-| MRR@4 | 0.596 |
-
-Observations: the correct chunk is first for about half of the questions and
-in the top 4 for about three quarters. Some misses are very short keyword-style
-queries (e.g. a two-word system name).
-
+With the default setting the correct chunk is first for about 83% of the
+questions and in the top 4 for about 95%. Some very short keyword-style
+queries are still missed.
 
 ## Project structure
 
@@ -106,7 +103,5 @@ pyproject.toml
 
 ## Notes and limitations
 
-- Persian text is normalized (Arabic ي/ك are converted to Persian ی/ک) and the "پاسخ:" prefix is removed.
-- Only the questions are embedded, because the embedding model truncates long inputs. The full answer is stored alongside and passed to the LLM.
-  A question whose key terms appear only in an answer text may not be retrieved.
+- Persian text is normalized (Arabic ي/ك are converted to Persian ی/ک, broken half-spaces are fixed) and the "پاسخ:" prefix is removed.
 - Questions outside the FAQ should get "no information" as the answer.
