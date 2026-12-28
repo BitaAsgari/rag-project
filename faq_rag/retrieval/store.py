@@ -16,12 +16,17 @@ def _get_embedder():
 
 
 def build_index():
-    """Embed the questions and store them (with the full text) in Chroma."""
+    """Embed the FAQ entries and store them (with the full text) in Chroma."""
     global _collection
     df = load_faq()
-    vectors = _get_embedder().encode(
-        df["question"].tolist(), normalize_embeddings=True
-    ).tolist()
+    documents = (df["question"] + "\n" + df["answer"]).tolist()
+    if config.EMBED_TEXT == "question":
+        texts = df["question"].tolist()
+    elif config.EMBED_TEXT == "qa":
+        texts = documents
+    else:
+        raise ValueError("EMBED_TEXT must be 'question' or 'qa'")
+    vectors = _get_embedder().encode(texts, normalize_embeddings=True).tolist()
 
     client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
     try:
@@ -34,12 +39,11 @@ def build_index():
     col.add(
         ids=df["id"].astype(str).tolist(),
         embeddings=vectors,
-        documents=(df["question"] + "\n" + df["answer"]).tolist(),
+        documents=documents,
         metadatas=[{"category": str(c)} for c in df["category"]],
     )
     _collection = None
     return col.count()
-
 
 def retrieve(question, k=config.TOP_K):
     """Return the k closest FAQ entries as a list of dicts."""
