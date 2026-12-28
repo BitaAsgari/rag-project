@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "FAQ question answering with RAG"
 requires-python = ">=3.9"
 dependencies = ["chromadb", "sentence-transformers", "pandas", "google-genai"]
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [project.scripts]
 faq-rag = "faq_rag.cli:main"
