@@ -17,19 +17,22 @@ ANSWER_PROMPT = """فقط بر اساس متن‌های زیر به سؤال پ�
 سؤال: {question}"""
 
 
+def provider_settings(provider, model=None):
+    """Return (base_url, api_key, model) for one of the configured providers."""
+    if provider not in config.LLM_PROVIDERS:
+        raise ValueError(f"Provider must be one of {list(config.LLM_PROVIDERS)}")
+    url, key_name, default_model = config.LLM_PROVIDERS[provider]
+    api_key = os.getenv(key_name)
+    if not api_key:
+        raise ValueError(f"Set {key_name}")
+    return url, api_key, model or default_model
+
+
 def _get_client():
     """Return (client, model) for the provider selected by LLM_PROVIDER."""
     global _client
     if _client is None:
-        if config.LLM_PROVIDER not in config.LLM_PROVIDERS:
-            raise ValueError(f"LLM_PROVIDER must be one of {list(config.LLM_PROVIDERS)}")
-        url, key_name, default_model = config.LLM_PROVIDERS[config.LLM_PROVIDER]
-        model = config.LLM_MODEL or default_model
-        if not model:
-            raise ValueError(f"Set LLM_MODEL for provider '{config.LLM_PROVIDER}'")
-        api_key = os.getenv(key_name) if key_name else "not-needed"
-        if not api_key:
-            raise ValueError(f"Set {key_name}")
+        url, api_key, model = provider_settings(config.LLM_PROVIDER, config.LLM_MODEL)
         client = OpenAI(base_url=url, api_key=api_key, max_retries=0)
         _client = (client, model)
     return _client
