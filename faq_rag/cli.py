@@ -25,6 +25,9 @@ def main():
     synth.add_argument("--limit", type=int, default=None, help="only this many chunks")
     ev = sub.add_parser("eval", help="evaluate retrieval on the synthetic set")
     ev.add_argument("--k", type=int, default=config.TOP_K)
+    gen = sub.add_parser("eval-gen", help="evaluate answers with RAGAS")
+    gen.add_argument("--n", type=int, default=20, help="number of questions")
+    gen.add_argument("--pause", type=float, default=10, help="seconds between questions")
     args = parser.parse_args()
 
     if args.command == "build":
@@ -41,3 +44,7 @@ def main():
         from faq_rag.evaluation.retrieval_eval import evaluate_retrieval
 
         evaluate_retrieval(k=args.k)
+    elif args.command == "eval-gen":
+        from faq_rag.evaluation.generation_eval import evaluate_generation
+
+        evaluate_generation(n=args.n, pause=args.pause)
