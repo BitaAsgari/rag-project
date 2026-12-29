@@ -58,7 +58,8 @@ def generate_synthetic(n_per_chunk=3, limit=None, pause=4):
                 generate(PROMPT.format(n=n_per_chunk, chunk=chunk), json_output=True)
             )
             if isinstance(items, dict):
-                items = items.get("questions", [])
+                 # JSON mode returns an object: take the list inside it
+                items = next((v for v in items.values() if isinstance(v, list)), [])
             items = [i for i in items if isinstance(i, dict) and i.get("question")]
         except Exception as error:
             print(f"chunk {chunk_id}: skipped ({type(error).__name__})")
