@@ -50,6 +50,23 @@ The same commands are also available as `faq-rag build`, `faq-rag ask`, and so o
 The embedding settings can be changed with the `EMBED_MODEL` and `EMBED_TEXT`
 (`question` or `qa`) environment variables. Run `build` again after changing them.
 
+
+## Monitoring
+
+Each question asked with `ask` is recorded in [Langfuse](https://langfuse.com)
+as one trace with its retrieval and Gemini steps, latency and token usage.
+Set these variables to enable it (without quotes in Windows cmd):
+
+```bash
+set LANGFUSE_PUBLIC_KEY=your-public-key
+set LANGFUSE_SECRET_KEY=your-secret-key
+set LANGFUSE_BASE_URL=https://cloud.langfuse.com
+```
+
+Without the keys the app still works and only logs a warning. Questions and
+answers are sent to the Langfuse server.
+
+
 ## Evaluation
 
 The system is evaluated on a synthetic test set:
