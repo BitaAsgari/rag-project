@@ -25,4 +25,7 @@ LLM_PROVIDERS = {
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini")
 LLM_MODEL = os.getenv("LLM_MODEL")  # empty: the provider's default
 TOP_K = 4
+# the LLM that grades answers in eval-gen (a different one than the answering LLM)
+JUDGE_PROVIDER = os.getenv("JUDGE_PROVIDER", "groq")
+JUDGE_MODEL = os.getenv("JUDGE_MODEL")
 RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")  # "vector", "bm25" or "hybrid"

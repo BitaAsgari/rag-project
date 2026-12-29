@@ -6,3 +6,4 @@ api key.txt
 *.rar
 .pytest_cache/
 *.egg-info/
+generation_eval.csv
