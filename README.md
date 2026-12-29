@@ -12,8 +12,8 @@ vector database, and an LLM writes the answer using only the retrieved text.
 3. **Store**: vectors, plus the full question and answer text, go into a
    [Chroma](https://www.trychroma.com/) vector database.
 4. **Retrieve**: the user's question is embedded and the 4 most similar FAQ entries are fetched.
-5. **Generate**: the retrieved text and the question are sent to Gemini
-   (`gemini-flash-lite-latest`, free tier via Google AI Studio). The prompt tells the model to answer only from the given text, or say it has no information.
+5. **Generate**: the retrieved text and the question are sent to an LLM
+   (Gemini by default, or Groq). The prompt tells the model to answer only from the given text, or say it has no information.
 
 ## Setup
 
@@ -27,13 +27,24 @@ pip install -e ".[dev]"
 ```
 
 Get a free API key from [Google AI Studio](https://aistudio.google.com/apikey)
-and set it as an environment variable (never commit it):
+or [Groq](https://console.groq.com/keys) and set it as an environment variable
+(never commit it):
 
 ```bash
 set GEMINI_API_KEY=your-key            # Windows cmd
+set GROQ_API_KEY=your-key
 # $env:GEMINI_API_KEY="your-key"       # Windows PowerShell
 # export GEMINI_API_KEY="your-key"     # macOS / Linux
 ```
+
+## LLM providers
+
+| `LLM_PROVIDER` | API key variable | Default model |
+| --- | --- | --- |
+| `gemini` (default) | `GEMINI_API_KEY` | `gemini-flash-lite-latest` |
+| `groq` | `GROQ_API_KEY` | `openai/gpt-oss-120b` |
+
+`LLM_MODEL` overrides the provider's default model.
 
 ## Usage
 
@@ -50,11 +61,10 @@ The same commands are also available as `faq-rag build`, `faq-rag ask`, and so o
 The embedding settings can be changed with the `EMBED_MODEL` and `EMBED_TEXT`
 (`question` or `qa`) environment variables. Run `build` again after changing them.
 
-
 ## Monitoring
 
 Each question asked with `ask` is recorded in [Langfuse](https://langfuse.com)
-as one trace with its retrieval and Gemini steps, latency and token usage.
+as one trace with its retrieval and LLM steps, latency and token usage.
 Set these variables to enable it (without quotes in Windows cmd):
 
 ```bash
@@ -65,7 +75,6 @@ set LANGFUSE_BASE_URL=https://cloud.langfuse.com
 
 Without the keys the app still works and only logs a warning. Questions and
 answers are sent to the Langfuse server.
-
 
 ## Evaluation
 
@@ -120,10 +129,11 @@ Hybrid search did not improve over vector search on this test set, so vector sta
 ```
 faq_rag/
 ├── cli.py            # commands: build, ask, synth, eval
-├── config.py         # paths and model names
+├── config.py         # paths, model names and LLM providers
 ├── data.py           # load and normalize the FAQ
-├── retrieval/        # embedding and Chroma store
-├── generation/       # Gemini client and answer prompt
+├── pipeline.py       # retrieval + answer, traced with Langfuse
+├── retrieval/        # Chroma store, BM25 and hybrid search
+├── generation/       # LLM client and answer prompt
 └── evaluation/       # synthetic QA generation and metrics
 data/                 # FAQ CSV and the synthetic test set
 tests/
