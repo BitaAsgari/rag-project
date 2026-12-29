@@ -1,12 +1,16 @@
 """OpenAI-compatible HTTP API for the RAG pipeline."""
 import time
 import uuid
+import json
+
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from faq_rag.pipeline import ask
 from faq_rag.retrieval.search import get_retriever
+
 
 MODEL_ID = "faq-rag"
 
@@ -36,6 +40,22 @@ def _last_question(messages):
         return " ".join(parts).strip()
     return ""
 
+def _stream(reply, completion_id, created):
+    """Send a finished reply in the server-sent events format."""
+
+    def event(delta, finish_reason=None):
+        chunk = {
+            "id": completion_id,
+            "object": "chat.completion.chunk",
+            "created": created,
+            "model": MODEL_ID,
+            "choices": [{"index": 0, "delta": delta, "finish_reason": finish_reason}],
+        }
+        return f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
+
+    yield event({"role": "assistant", "content": reply})
+    yield event({}, "stop")
+    yield "data: [DONE]\n\n"
 
 @app.get("/v1/models")
 def list_models():
@@ -57,6 +77,10 @@ def chat_completions(request: ChatRequest):
 
     completion_id = f"chatcmpl-{uuid.uuid4().hex}"
     created = int(time.time())
+    if request.stream:
+        return StreamingResponse(
+            _stream(reply, completion_id, created), media_type="text/event-stream"
+        )
     return {
         "id": completion_id,
         "object": "chat.completion",
