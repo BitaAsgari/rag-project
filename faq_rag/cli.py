@@ -28,6 +28,9 @@ def main():
     gen = sub.add_parser("eval-gen", help="evaluate answers with RAGAS")
     gen.add_argument("--n", type=int, default=20, help="number of questions")
     gen.add_argument("--pause", type=float, default=10, help="seconds between questions")
+    serve = sub.add_parser("serve", help="run the OpenAI-compatible API")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
 
     if args.command == "build":
@@ -48,3 +51,7 @@ def main():
         from faq_rag.evaluation.generation_eval import evaluate_generation
 
         evaluate_generation(n=args.n, pause=args.pause)
+    elif args.command == "serve":
+        import uvicorn
+
+        uvicorn.run("faq_rag.api:app", host=args.host, port=args.port)
