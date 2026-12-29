@@ -124,11 +124,32 @@ Set `RETRIEVAL_MODE` to `vector` (default), `bm25` or `hybrid`.
 
 Hybrid search did not improve over vector search on this test set, so vector stays the default.
 
+## Answer evaluation (RAGAS)
+
+```bash
+pip install -e ".[eval]"
+faq-rag eval-gen --n 15
+```
+
+Gemini (`gemini-flash-lite-latest`) writes the answers and Groq
+(`openai/gpt-oss-120b`) judges them. Scores are saved to `generation_eval.csv`.
+
+| Questions | Faithfulness | Answer relevancy |
+| --- | --- | --- |
+| all 17 scored | 0.848 | 0.610 |
+| 15 that were answered | about 0.96 | about 0.69 |
+
+20 questions were sampled; 3 were skipped (connection error, judge output
+limit, Groq daily rate limit). The two zero scores are very short queries that
+got a "no information" reply. The sample is small, so treat the numbers as
+indicative.
+
+
 ## Project structure
 
 ```
 faq_rag/
-├── cli.py            # commands: build, ask, synth, eval
+├── cli.py            # commands: build, ask, synth, eval, eval-gen
 ├── config.py         # paths, model names and LLM providers
 ├── data.py           # load and normalize the FAQ
 ├── pipeline.py       # retrieval + answer, traced with Langfuse
