@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest==9.2.0"]
 eval = ["ragas==0.4.4"]
+api = ["fastapi==0.168.0", "uvicorn==0.56.0"]
 
 [project.scripts]
 faq-rag = "faq_rag.cli:main"
