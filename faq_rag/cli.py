@@ -4,7 +4,7 @@ from faq_rag import config
 
 
 def _ask_loop():
-    from faq_rag.generation.llm import answer
+    from faq_rag.pipeline import ask
     from faq_rag.retrieval.search import get_retriever
     retrieve = get_retriever()
 
@@ -12,7 +12,7 @@ def _ask_loop():
         question = input("\nسؤال (خروج: exit): ")
         if question.strip() == "exit":
             break
-        print(answer(question, retrieve(question)))
+        print(ask(question, retrieve))
 
 
 def main():
