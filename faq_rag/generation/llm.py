@@ -2,6 +2,7 @@ import time
 
 from google import genai
 from google.genai import types
+from langfuse import get_client
 
 from faq_rag import config
 
@@ -30,17 +31,28 @@ def generate(prompt, json_output=False, retries=3):
         if json_output
         else None
     )
-    for attempt in range(retries):
-        try:
-            response = _get_client().models.generate_content(
-                model=config.LLM_MODEL, contents=prompt, config=cfg
-            )
-            return response.text
-        except Exception:
-            if attempt == retries - 1:
-                raise
-            time.sleep(5 * (attempt + 1))
-
+    
+    with get_client().start_as_current_observation(
+        name="gemini", as_type="generation", model=config.LLM_MODEL, input=prompt
+    ) as generation:
+        for attempt in range(retries):
+            try:
+                response = _get_client().models.generate_content(
+                    model=config.LLM_MODEL, contents=prompt, config=cfg
+                )
+                usage = response.usage_metadata
+                generation.update(
+                    output=response.text,
+                    usage_details={
+                        "input": usage.prompt_token_count or 0,
+                        "output": usage.candidates_token_count or 0,
+                    },
+                )
+                return response.text
+            except Exception:
+                if attempt == retries - 1:
+                    raise
+                time.sleep(5 * (attempt + 1))
 
 def answer(question, docs):
     """Answer a question using only the retrieved FAQ entries."""
