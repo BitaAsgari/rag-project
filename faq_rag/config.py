@@ -13,6 +13,16 @@ COLLECTION = f"faq_{EMBED_MODEL.split('/')[-1]}_{EMBED_TEXT}"
 # e5 models expect these prefixes
 QUERY_PREFIX = "query: " if "e5" in EMBED_MODEL else ""
 PASSAGE_PREFIX = "passage: " if "e5" in EMBED_MODEL else ""
-LLM_MODEL = "gemini-flash-lite-latest"
+# name: (OpenAI-compatible base URL, API key variable, default model)
+LLM_PROVIDERS = {
+    "gemini": (
+        "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "GEMINI_API_KEY",
+        "gemini-flash-lite-latest",
+    ),
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "openai/gpt-oss-120b"),
+}
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini")
+LLM_MODEL = os.getenv("LLM_MODEL")  # empty: the provider's default
 TOP_K = 4
 RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")  # "vector", "bm25" or "hybrid"

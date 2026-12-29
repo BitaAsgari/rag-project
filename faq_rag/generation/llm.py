@@ -1,8 +1,8 @@
+import os
 import time
 
-from google import genai
-from google.genai import types
 from langfuse import get_client
+from openai import OpenAI
 
 from faq_rag import config
 
@@ -18,41 +18,52 @@ ANSWER_PROMPT = """فقط بر اساس متن‌های زیر به سؤال پ�
 
 
 def _get_client():
+    """Return (client, model) for the provider selected by LLM_PROVIDER."""
     global _client
     if _client is None:
-        _client = genai.Client(http_options=types.HttpOptions(api_version="v1beta"))
+        if config.LLM_PROVIDER not in config.LLM_PROVIDERS:
+            raise ValueError(f"LLM_PROVIDER must be one of {list(config.LLM_PROVIDERS)}")
+        url, key_name, default_model = config.LLM_PROVIDERS[config.LLM_PROVIDER]
+        model = config.LLM_MODEL or default_model
+        if not model:
+            raise ValueError(f"Set LLM_MODEL for provider '{config.LLM_PROVIDER}'")
+        api_key = os.getenv(key_name) if key_name else "not-needed"
+        if not api_key:
+            raise ValueError(f"Set {key_name}")
+        client = OpenAI(base_url=url, api_key=api_key, max_retries=0)
+        _client = (client, model)
     return _client
 
 
 def generate(prompt, json_output=False, retries=3):
-    """Send a prompt to Gemini; retry a few times on temporary errors."""
-    cfg = (
-        types.GenerateContentConfig(response_mime_type="application/json")
-        if json_output
-        else None
-    )
-    
+    """Send a prompt to the LLM; retry a few times on temporary errors."""
+    client, model = _get_client()
+    options = {"response_format": {"type": "json_object"}} if json_output else {}
     with get_client().start_as_current_observation(
-        name="gemini", as_type="generation", model=config.LLM_MODEL, input=prompt
+        name=config.LLM_PROVIDER, as_type="generation", model=model, input=prompt
     ) as generation:
         for attempt in range(retries):
             try:
-                response = _get_client().models.generate_content(
-                    model=config.LLM_MODEL, contents=prompt, config=cfg
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": prompt}],
+                    **options,
                 )
-                usage = response.usage_metadata
+                reply = response.choices[0].message.content
+                usage = response.usage
                 generation.update(
-                    output=response.text,
+                    output=reply,
                     usage_details={
-                        "input": usage.prompt_token_count or 0,
-                        "output": usage.candidates_token_count or 0,
+                        "input": usage.prompt_tokens if usage else 0,
+                        "output": usage.completion_tokens if usage else 0,
                     },
                 )
-                return response.text
+                return reply
             except Exception:
                 if attempt == retries - 1:
                     raise
                 time.sleep(5 * (attempt + 1))
+
 
 def answer(question, docs):
     """Answer a question using only the retrieved FAQ entries."""
